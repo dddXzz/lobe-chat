@@ -9,6 +9,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ICON_SIZE } from '@/const/iconSize';
 import { clientInterventionAudits } from '@/store/chat/slices/agentRun/actions/transports/client/interventionAudits';
 import { useToolStore } from '@/store/tool';
 import { toolSelectors } from '@/store/tool/selectors';
@@ -190,8 +191,8 @@ const ApprovalActions = memo<ApprovalActionsProps>(
           ?.api?.find((api) => api.name === apiName)?.humanIntervention,
     );
     const allowListRememberable = useMemo(
-      () => canRememberViaAllowList({ config: interventionConfig, toolArgs }),
-      [interventionConfig, toolArgs],
+      () => canRememberViaAllowList({ apiName, config: interventionConfig, identifier, toolArgs }),
+      [apiName, identifier, interventionConfig, toolArgs],
     );
     const hasToolRemember = !!rememberOption;
     // Ordered choices drive both the numbered rows and the 1/2/3 shortcuts.
@@ -271,8 +272,10 @@ const ApprovalActions = memo<ApprovalActionsProps>(
               editedArguments,
               isCovered: (sibling) =>
                 isCoveredByRemember({
+                  apiName: sibling.apiName,
                   audit,
                   config: interventionConfig,
+                  identifier: sibling.identifier,
                   rememberAction,
                   toolArgs: safeParseJSON(sibling.requestArgs) ?? {},
                 }),
@@ -324,7 +327,9 @@ const ApprovalActions = memo<ApprovalActionsProps>(
           editedArguments,
           isCovered: async (sibling) =>
             canRememberViaAllowList({
+              apiName: sibling.apiName,
               config: interventionConfig,
+              identifier: sibling.identifier,
               toolArgs: safeParseJSON(sibling.requestArgs) ?? {},
             }),
         });
@@ -510,7 +515,7 @@ const ApprovalActions = memo<ApprovalActionsProps>(
             icon={CircleStop}
             loading={stopping}
             size={buttonSize}
-            type={'text'}
+            variant={'ghost'}
             onClick={handleStop}
           >
             {t('tool.intervention.stop')}
@@ -521,7 +526,6 @@ const ApprovalActions = memo<ApprovalActionsProps>(
                 disabled={loading || isMessageCreating || approveDisabled}
                 icon={Zap}
                 size={buttonSize}
-                type={'default'}
                 onClick={handleSwitchToAutoRun}
               >
                 {t('tool.intervention.switchToAutoRun')}
@@ -532,7 +536,7 @@ const ApprovalActions = memo<ApprovalActionsProps>(
             disabled={isMessageCreating || submitBlocked}
             loading={loading}
             size={buttonSize}
-            type={'primary'}
+            variant={'primary'}
             className={
               stylex.props(styles.submitButton, compact && styles.submitButtonCompact).className
             }
@@ -540,7 +544,7 @@ const ApprovalActions = memo<ApprovalActionsProps>(
           >
             {t('tool.intervention.submit')}
             <span {...stylex.props(styles.shortcutHint)}>
-              <CornerDownLeft size={12} />
+              <CornerDownLeft size={ICON_SIZE.xs} />
             </span>
           </Button>
         </div>
